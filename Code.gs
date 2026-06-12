@@ -13,6 +13,25 @@ const AUTHORIZED = [
   "Antonio Mentone","Daniele Di Donato"
 ];
 
+// PIN segreto a 4 cifre per ogni persona, da comunicare privatamente.
+// Serve a impedire che qualcuno voti col nome di un altro.
+const PINS = {
+  "Enrico Scolastico": "4305",
+  "Gennaro Liguori": "6831",
+  "Giuseppe Raniello": "3813",
+  "Francesco Palladino": "9511",
+  "Emanuele Imparato": "1204",
+  "Vittorio Cimmino": "5753",
+  "Daniele Aliperta": "5119",
+  "Claudio Russo": "9767",
+  "Mattia Maddaloni": "9256",
+  "Vincenzo Cristiano": "6739",
+  "Fulvio Pelosi": "7191",
+  "Francesco Oliviero": "5594",
+  "Antonio Mentone": "2457",
+  "Daniele Di Donato": "3823"
+};
+
 const DEFAULT_Q_COUNT = 24;
 
 
@@ -67,11 +86,18 @@ function doPost(e) {
 
     const payload = JSON.parse(e.postData.contents);
     const voter = (payload.voter || '').toString().trim();
+    const pin = (payload.pin || '').toString().trim();
     const votes = payload.votes || {};
 
     // Autorizzazione voter
     if (!voter || !AUTHORIZED.some(n => n.toLowerCase() === voter.toLowerCase())) {
       return jsonResponse({ ok: false, error: 'Voter non autorizzato' });
+    }
+
+    // Verifica PIN
+    const matchedName = AUTHORIZED.find(n => n.toLowerCase() === voter.toLowerCase());
+    if (!pin || PINS[matchedName] !== pin) {
+      return jsonResponse({ ok: false, error: 'PIN errato' });
     }
 
     // Controllo: ha già votato?
