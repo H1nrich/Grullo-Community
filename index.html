@@ -380,6 +380,7 @@
   const initialFetchDone = new Promise(resolve => { _initialFetchResolve = resolve; });
 
   document.getElementById('voterSelect').addEventListener('change', async () => {
+    updateVoterUI(); // disabilita subito l'auto-voto, senza aspettare il fetch
     await initialFetchDone; // aspetta che votedSet sia popolato dal server
     updateVoterUI();
   });
