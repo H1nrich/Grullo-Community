@@ -167,6 +167,7 @@
         <select id="voterSelect" aria-label="Seleziona il tuo nome">
           <option value="">Seleziona il tuo nome</option>
         </select>
+        <input type="password" id="pinInput" placeholder="PIN" maxlength="4" inputmode="numeric" pattern="[0-9]*" style="width:70px; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); background:transparent; color:#e6eef8; font-weight:600;" />
         <button id="submitBtn" class="btn primary">Invia voto</button>
         <button id="resetBtn" class="btn ghost">Reset form</button>
       </div>
@@ -394,6 +395,12 @@
     const voter = document.getElementById('voterSelect').value;
     if (!voter) { alert('Seleziona il tuo nome'); return; }
 
+    const pin = document.getElementById('pinInput').value.trim();
+    if (!pin || !/^\d{4}$/.test(pin)) {
+      alert('Inserisci il tuo PIN a 4 cifre');
+      return;
+    }
+
     // Doppio controllo lato client
     if (isVoterAlreadyVoted(voter)) {
       alert(`${voter} ha già votato!`);
@@ -436,7 +443,7 @@
     try {
       const res = await fetch(WEB_APP_URL, {
         method: 'POST',
-        body: JSON.stringify({ voter, votes })
+        body: JSON.stringify({ voter, pin, votes })
       });
       const j = await res.json();
 
@@ -470,6 +477,7 @@
      ========================================================= */
   function clearForm() {
     document.getElementById('voterSelect').value = '';
+    document.getElementById('pinInput').value = '';
 
     document.querySelectorAll('input[type=radio]').forEach(i => {
       i.checked = false;
