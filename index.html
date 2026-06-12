@@ -362,14 +362,16 @@
     }
 
     // Disabilita auto-voto
+    const voterNorm = (voter || '').trim().toLowerCase();
     questions.forEach((q, qi) => {
       people.forEach(p => {
         const id = `q${qi}_` + p.replace(/\s+/g, '_');
         const inputEl = document.getElementById(id);
         if (!inputEl) return;
-        inputEl.disabled = (p === voter);
+        const isSelf = voterNorm && p.trim().toLowerCase() === voterNorm;
+        inputEl.disabled = isSelf;
         const labelEl = inputEl.closest('label');
-        if (labelEl) labelEl.classList.toggle('disabled', p === voter);
+        if (labelEl) labelEl.classList.toggle('disabled', isSelf);
       });
     });
   }
@@ -637,9 +639,9 @@
      CLICK HANDLER (capture phase)
      ========================================================= */
   document.addEventListener('click', function(e) {
-    const el = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-    const label = el.closest && el.closest('.option');
+    const label = e.target.closest && e.target.closest('.option');
     if (!label) return;
+    if (label.classList.contains('disabled')) return;
     const input = label.querySelector('input[type=radio]');
     if (!input || input.disabled) return;
 
